@@ -13,3 +13,17 @@ pub fn bubble_sort (arr: &mut [i32])
                     }
             }
     }
+
+pub fn swap(a: &mut i32, b: &mut i32) -> (i32, i32)
+    {
+        let x = *a;
+        *a = *b;
+        *b = x;
+
+        (*a, *b)
+    }
+
+pub fn sh_msg(text: &String)
+    {
+        println!("\nBorrowing: {text}");
+    }
