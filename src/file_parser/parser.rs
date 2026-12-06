@@ -2,11 +2,10 @@ use std::fs;
 use std::collections::HashMap;
 use std::io::{self, Write};
 use std::path::PathBuf;
-use std::path::Path;
 use std::time::Duration;
 use std::thread;
 
-pub fn take_input(message: &str) -> PathBuf
+pub fn take_input(message: &str, message2: &str) -> (PathBuf, Vec<String>)
 {
 
     let mut input = String::new();
@@ -16,14 +15,23 @@ pub fn take_input(message: &str) -> PathBuf
     io::stdin()
         .read_line(&mut input)
         .expect("Failed to read line");
+    
+    let mut ignore_input = String::new();
+    println!("{}", message2);
+    io::stdout().flush().unwrap();
+    io::stdin()
+        .read_line(&mut ignore_input)
+        .expect("Failed to read line");
+
+    let ignore_folders: Vec<String> = ignore_input.split(',').map(|s| s.trim().to_string()).collect();
 
     let path = input.trim().to_string();
-    std::path::PathBuf::from(path)
+    (std::path::PathBuf::from(path), ignore_folders)
 }
 
-pub fn scan_while_loading(folder_path: PathBuf) -> io::Result<(HashMap<String, usize>, usize)>
+pub fn scan_while_loading(folder_path: PathBuf, ignore_folders: Vec<String>) -> io::Result<(HashMap<String, usize>, usize)>
 {
-    let handle = thread::spawn(move || parse(folder_path));
+    let handle = thread::spawn(move || parse(folder_path, &ignore_folders));
 
     let spinner = ['|', '/', '-', '\\'];
     let mut i = 0;
@@ -37,7 +45,7 @@ pub fn scan_while_loading(folder_path: PathBuf) -> io::Result<(HashMap<String, u
     handle.join().unwrap()
 }
 
-pub fn parse (folder_path: PathBuf) -> io::Result<(HashMap<String, usize>, usize)>
+pub fn parse (folder_path: PathBuf, ignore_folders: &Vec<String>) -> io::Result<(HashMap<String, usize>, usize)>
 {
     let path = folder_path;
     if path.as_os_str().is_empty() || !path.exists()
@@ -63,7 +71,11 @@ pub fn parse (folder_path: PathBuf) -> io::Result<(HashMap<String, usize>, usize
         {
             let subfolder_path = path;
 
-            let (subfolder_files, subfolder_count) = parse(subfolder_path)?;
+            if ignore_folders.contains(&subfolder_path.file_name().unwrap().to_string_lossy().into_owned()) {
+                continue;
+            }
+
+            let (subfolder_files, subfolder_count) = parse(subfolder_path, ignore_folders)?;
             for (ext, count) in subfolder_files 
             {
                 *files_found.entry(ext).or_insert(0) += count;

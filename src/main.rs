@@ -20,8 +20,8 @@ use file_parser::parser::scan_while_loading;
 
 fn main()
     {
-        let folder_path = take_input("Enter the folder path: ");
-        let Ok((files_found, count)) = scan_while_loading(folder_path) else {
+        let (folder_path, ignore_folders) = take_input("Enter the folder path: ", "Enter the folders you want to ignore (comma-separated): ");
+        let Ok((files_found, count)) = scan_while_loading(folder_path, ignore_folders) else {
             eprintln!("Failed to parse folder");
             return;
         };
