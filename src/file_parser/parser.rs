@@ -22,6 +22,11 @@ pub fn take_input(message: &str) -> (PathBuf, Vec<String>, Vec<String>) {
         .read_line(&mut ignore_choice)
         .expect("Failed to read line");
 
+    if ignore_choice.trim().to_lowercase() != "y" && ignore_choice.trim().to_lowercase() != "n" {
+        eprintln!("Invalid choice. Please enter 'y' or 'n'.");
+        std::process::exit(1);
+    }
+
     if ignore_choice.trim().to_lowercase() == "y" {
         println!("Enter the names of the folders to ignore, separated by commas:");
         let mut ignore_input = String::new();
@@ -44,6 +49,11 @@ pub fn take_input(message: &str) -> (PathBuf, Vec<String>, Vec<String>) {
     io::stdin()
         .read_line(&mut include_choice)
         .expect("Failed to read line");
+
+    if include_choice.trim().to_lowercase() != "y" && include_choice.trim().to_lowercase() != "n" {
+        eprintln!("Invalid choice. Please enter 'y' or 'n'.");
+        std::process::exit(1);
+    }
 
     if include_choice.trim().to_lowercase() == "y" {
         let mut include_input = String::new();
