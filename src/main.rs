@@ -10,13 +10,16 @@ mod to_do
 }
 
 
-mod file_parser {
+pub mod file_parser
+{
     pub mod parser;
 }
+use file_parser::parser::take_input;
 
 fn main()
     {
-        file_parser::parser::parse("C:\\Users\\Hp\\vintai-project");
+        let folder_path = take_input("Enter the folder path: ");
+        file_parser::parser::parse(&folder_path);
     }
 
 
