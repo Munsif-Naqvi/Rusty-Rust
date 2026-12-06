@@ -15,11 +15,16 @@ pub mod file_parser
     pub mod parser;
 }
 use file_parser::parser::take_input;
+use file_parser::parser::display_results;
 
 fn main()
     {
         let folder_path = take_input("Enter the folder path: ");
-        file_parser::parser::parse(&folder_path);
+        let Ok((files_found, count)) = file_parser::parser::parse(folder_path) else {
+            eprintln!("Failed to parse folder");
+            return;
+        };
+        display_results(&files_found, count);
     }
 
 
