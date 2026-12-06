@@ -2,6 +2,9 @@ use std::fs;
 use std::collections::HashMap;
 use std::io::{self, Write};
 use std::path::PathBuf;
+use std::path::Path;
+use std::time::Duration;
+use std::thread;
 
 pub fn take_input(message: &str) -> PathBuf
 {
@@ -18,10 +21,26 @@ pub fn take_input(message: &str) -> PathBuf
     std::path::PathBuf::from(path)
 }
 
+pub fn scan_while_loading(folder_path: PathBuf) -> io::Result<(HashMap<String, usize>, usize)>
+{
+    let handle = thread::spawn(move || parse(folder_path));
+
+    let spinner = ['|', '/', '-', '\\'];
+    let mut i = 0;
+    while !handle.is_finished() {
+        print!("\rScanning folder... {}", spinner[i]);
+        io::stdout().flush().unwrap();
+        thread::sleep(Duration::from_millis(200));
+        i = (i + 1) % spinner.len();
+    }
+
+    handle.join().unwrap()
+}
+
 pub fn parse (folder_path: PathBuf) -> io::Result<(HashMap<String, usize>, usize)>
 {
     let path = folder_path;
-    if path.is_empty() || !path.exists()
+    if path.as_os_str().is_empty() || !path.exists()
     {
         return Err(io::Error::new(io::ErrorKind::NotFound, "Folder not found"));
     }
@@ -31,7 +50,7 @@ pub fn parse (folder_path: PathBuf) -> io::Result<(HashMap<String, usize>, usize
 
     for file in fs::read_dir(path)?
     {
-        let file = file.unwrap();
+        let file = file?;
         let path = file.path();
         if path.is_file() 
         {
@@ -40,7 +59,7 @@ pub fn parse (folder_path: PathBuf) -> io::Result<(HashMap<String, usize>, usize
             *files_found.entry(ext.to_string()).or_insert(0) += 1;
             count += 1;
         }
-        if path.is_dir()
+        else if path.is_dir()
         {
             let subfolder_path = path;
 
@@ -63,7 +82,7 @@ pub fn display_results(files_found: &HashMap<String, usize>, count: usize)
         return;
     }
 
-    println!("File Type\tCount");
+    println!("\nFile Type\tCount");
     println!("---------------------");
 
     let mut files_found: Vec<_> = files_found.into_iter().collect();
